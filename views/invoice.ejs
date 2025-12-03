@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Invoice - Order #<%= order && (order.id || order.order_id) ? (order.id || order.order_id) : 'N/A' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .invoice-box { padding:1.5rem; background:#fff; border-radius:6px; }
+    .table th, .table td { vertical-align: middle; }
+    .product-img { width:48px; height:48px; object-fit:cover; margin-right:0.5rem; }
+  </style>
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <div class="container my-5">
+    <div class="invoice-box shadow-sm">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h4 class="mb-1">Invoice</h4>
+          <div>Order #: <strong>#<%= order && (order.id || order.order_id) ? (order.id || order.order_id) : 'N/A' %></strong></div>
+          <% 
+            const createdAt = order && (order.createdAt || order.created_at || order.createdAtISO) ? new Date(order.createdAt || order.created_at || order.createdAtISO) : null;
+          %>
+          <div>Date: <strong><%= createdAt ? createdAt.toLocaleString() : 'N/A' %></strong></div>
+        </div>
+        <div class="text-end">
+          <h6 class="mb-1">Supermarket</h6>
+          <div>123 Market St.</div>
+          <div>City</div>
+          <div class="mt-2">support@supermarket.example</div>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <h6>Bill To</h6>
+          <% if (order && order.customer) { %>
+            <div><strong><%= order.customer.name || order.customer.username || user && user.username || 'Customer' %></strong></div>
+            <div><%= order.customer.address || user && user.address || '' %></div>
+            <div><%= order.customer.contact || user && user.contact || '' %></div>
+            <div><%= order.customer.email || user && user.email || '' %></div>
+          <% } else if (user) { %>
+            <div><strong><%= user.username %></strong></div>
+            <div><%= user.address || '' %></div>
+            <div><%= user.contact || '' %></div>
+            <div><%= user.email || '' %></div>
+          <% } else { %>
+            <div>N/A</div>
+          <% } %>
+        </div>
+        <div class="col-md-6 text-end">
+          <h6>Payment</h6>
+          <div><%= order && (order.paymentMethod || order.payment_method) ? (order.paymentMethod || order.payment_method) : 'N/A' %></div>
+          <div class="mt-2"><strong>Status:</strong> <%= order && order.status ? order.status : 'N/A' %></div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th class="text-end">Price</th>
+              <th class="text-end">Qty</th>
+              <th class="text-end">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% 
+              // Prefer explicit items passed by controller, then order.items, then cart
+              const list = (typeof items !== 'undefined' && Array.isArray(items) && items.length) 
+                            ? items 
+                            : (order && Array.isArray(order.items) && order.items.length) 
+                              ? order.items 
+                              : (typeof cart !== 'undefined' && Array.isArray(cart) && cart.length) 
+                                ? cart 
+                                : [];
+              let subtotal = 0;
+            %>
+            <% if (!list || list.length === 0) { %>
+              <tr><td colspan="4" class="text-center">No items found for this order.</td></tr>
+            <% } else { %>
+              <% list.forEach(it => { 
+                  const price = Number(it.price || it.unit_price || 0);
+                  const qty = Number(it.quantity || it.qty || it.qty_ordered || 0);
+                  const line = price * qty;
+                  subtotal += line;
+              %>
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <% const imgName = it.image || it.filename || it.image_path || null; %>
+                      <% const imgSrc = imgName ? ('/images/' + imgName) : '/images/no-image.png'; %>
+                      <img src="<%= imgSrc %>" alt="<%= it.productName || it.name || 'Product' %>" class="product-img"
+                           onerror="this.onerror=null;this.src='/images/no-image.png'">
+                      <div class="ms-2"><%= it.productName || it.name || it.product_name || 'Item' %></div>
+                    </div>
+                  </td>
+                  <td class="text-end">$<%= price.toFixed(2) %></td>
+                  <td class="text-end"><%= qty %></td>
+                  <td class="text-end">$<%= line.toFixed(2) %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="text-end"><strong>Subtotal</strong></td>
+              <td class="text-end">$<%= subtotal.toFixed(2) %></td>
+            </tr>
+            <% 
+              const tax = Number(order && (order.tax || order.taxAmount || order.tax_amount) ? (order.tax || order.taxAmount || order.tax_amount) : 0);
+              const shipping = Number(order && (order.shipping || order.shippingAmount || order.shipping_amount) ? (order.shipping || order.shippingAmount || order.shipping_amount) : 0);
+              const total = Number(order && (order.total || order.total_amount) ? (order.total || order.total_amount) : subtotal + tax + shipping);
+            %>
+            <tr>
+              <td colspan="3" class="text-end">Tax</td>
+              <td class="text-end">$<%= tax.toFixed(2) %></td>
+            </tr>
+            <tr>
+              <td colspan="3" class="text-end">Shipping</td>
+              <td class="text-end">$<%= shipping.toFixed(2) %></td>
+            </tr>
+            <tr>
+              <td colspan="3" class="text-end"><strong>Total</strong></td>
+              <td class="text-end"><strong>$<%= total.toFixed(2) %></strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <div><small>Thank you for shopping with us.</small></div>
+        <div>
+          <button class="btn btn-outline-secondary me-2" onclick="window.print()">Print</button>
+          <a href="/order-history" class="btn btn-primary">Back to Orders</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

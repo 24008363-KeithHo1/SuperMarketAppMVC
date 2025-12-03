@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Order History</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <div class="container my-5">
+    <h3 class="mb-4">Your Orders</h3>
+
+    <% if (successMessages && successMessages.length) { %>
+      <div class="alert alert-success">
+        <% successMessages.forEach(m => { %><div><%= m %></div><% }) %>
+      </div>
+    <% } %>
+    <% if (errorMessages && errorMessages.length) { %>
+      <div class="alert alert-danger">
+        <% errorMessages.forEach(m => { %><div><%= m %></div><% }) %>
+      </div>
+    <% } %>
+
+    <% if (order) { %>
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Recent Order (just checked out)</h5>
+          <div>Order #: <strong><%= order.id %></strong></div>
+          <div>Date: <strong><%= order.created_at ? new Date(order.created_at).toLocaleString() : 'N/A' %></strong></div>
+          <div>Total: <strong>$<%= Number(order.total_amount || order.total || 0).toFixed(2) %></strong></div>
+          <div class="mt-3">
+            <a href="/invoice" class="btn btn-primary">View Invoice</a>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Past Orders</h5>
+
+        <% if (!orders || orders.length === 0) { %>
+          <div class="alert alert-info">No past orders found.</div>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th class="text-end">Total</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% orders.forEach(o => { %>
+                  <tr>
+                    <td>#<%= o.id %></td>
+                    <td><%= o.created_at ? new Date(o.created_at).toLocaleString() : 'N/A' %></td>
+                    <td class="text-end">$<%= Number(o.total_amount || o.total || 0).toFixed(2) %></td>
+                    <td class="text-center">
+                      <a href="/invoice/<%= o.id %>" class="btn btn-sm btn-outline-primary">View Invoice</a>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <a href="/shopping" class="btn btn-secondary">Continue Shopping</a>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

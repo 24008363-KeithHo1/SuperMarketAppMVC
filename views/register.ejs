@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Supermarket App</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+  <%- include('partials/header') %>
+
+    <div class="container mt-5">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="card">
+            <div class="card-header bg-success text-white">
+              <h3 class="mb-0">Register</h3>
+            </div>
+            <div class="card-body">
+              <% if (messages && messages.length> 0) { %>
+                <div class="alert alert-danger">
+                  <%= messages %>
+                </div>
+                <% } %>
+
+                  <form action="/register" method="POST">
+                    <div class="mb-3">
+                      <label for="username" class="form-label">Username</label>
+                      <input type="text" class="form-control" id="username" name="username"
+                        value="<%= formData ? formData.username : '' %>" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="email" class="form-label">Email</label>
+                      <input type="email" class="form-control" id="email" name="email"
+                        value="<%= formData ? formData.email : '' %>" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="password" class="form-label">Password</label>
+                      <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="address" class="form-label">Address</label>
+                      <textarea class="form-control" id="address" name="address"
+                        required><%= formData ? formData.address : '' %></textarea>
+                    </div>
+                    <div class="mb-3">
+                      <label for="contact" class="form-label">Contact</label>
+                      <input type="text" class="form-control" id="contact" name="contact"
+                        value="<%= formData ? formData.contact : '' %>" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="role" class="form-label">Role</label>
+                      <select class="form-select" id="role" name="role">
+                        <option value="user" <%=(formData && formData.role==='user' ) ? 'selected' : '' %>>User</option>
+                        <option value="admin" <%=(formData && formData.role==='admin' ) ? 'selected' : '' %>>Admin
+                        </option>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Register</button>
+                  </form>
+            </div>
+            <div class="card-footer text-center">
+              <p class="mb-0">Already have an account? <a href="/login">Login here</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%- include('partials/footer') %>
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - Supermarket App</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+  <%- include('partials/header') %>
+
+    <div class="container mt-5">
+      <h2 class="mb-4">Your Shopping Cart</h2>
+
+      <% if (messages && messages.length> 0) { %>
+        <div class="alert alert-danger">
+          <%= messages %>
+        </div>
+        <% } %>
+
+          <% if (cart.length===0) { %>
+            <div class="alert alert-info">Your cart is empty. <a href="/shopping">Go shopping!</a></div>
+            <% } else { %>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Product</th>
+                      <th>Price</th>
+                      <th>Quantity</th>
+                      <th>Total</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% let total=0; %>
+                      <% cart.forEach(item=> { %>
+                        <% total +=item.price * item.quantity; %>
+                        <tr data-product-id="<%= item.productId %>">
+                          <td>
+                            <div class="d-flex align-items-center">
+                              <% if (item.image) { %>
+                                <img src="/images/<%= item.image %>" alt="<%= item.productName %>" class="me-3"
+                                  style="width: 50px; height: 50px; object-fit: cover;">
+                                <% } %>
+                                <span><%= item.productName %></span>
+                            </div>
+                          </td>
+                          <td>$<%= item.price %>
+                          </td>
+                          <td>
+                            <form action="/update-cart" method="POST" class="d-flex gap-2 align-items-center">
+                              <input type="hidden" name="productId" value="<%= item.productId %>">
+                              <!-- auto-submit when quantity changes; Update button removed -->
+                              <input type="number" name="quantity" value="<%= item.quantity %>" min="0"
+                                class="form-control form-control-sm qty-input" style="width: 70px;"
+                                data-price="<%= item.price %>" onchange="this.form.submit()">
+                            </form>
+                          </td>
+                          <!-- mark line total cell so JS can update it -->
+                          <td class="line-total" data-product-id="<%= item.productId %>">$<%= (item.price * item.quantity).toFixed(2) %>
+                          </td>
+                          <td>
+                            <form action="/update-cart" method="POST" style="display:inline;">
+                              <input type="hidden" name="productId" value="<%= item.productId %>">
+                              <input type="hidden" name="quantity" value="0">
+                              <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                            </form>
+                          </td>
+                        </tr>
+                        <% }); %>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                      <!-- give the total element an id for JS updates -->
+                      <td colspan="2"><strong id="cart-total">$<%= total.toFixed(2) %></strong></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <div class="d-flex justify-content-between mt-4">
+                <a href="/clear-cart" class="btn btn-outline-danger">Clear Cart</a>
+                <div>
+                  <a href="/shopping" class="btn btn-secondary me-2">Continue Shopping</a>
+                  <form action="/checkout" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-success">Checkout</button>
+                  </form>
+                </div>
+              </div>
+              <% } %>
+    </div>
+
+    <%- include('partials/footer') %>
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+      <!-- add client-side script to update line totals & grand total when quantity changes -->
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const qtyInputs = document.querySelectorAll('input.qty-input');
+
+          function updateTotals() {
+            let grandTotal = 0;
+            document.querySelectorAll('tr[data-product-id]').forEach(row => {
+              const input = row.querySelector('input.qty-input');
+              if (!input) return;
+              const price = parseFloat(input.dataset.price) || 0;
+              const qty = Math.max(0, parseInt(input.value, 10) || 0);
+              const lineTotal = price * qty;
+              const lineCell = row.querySelector('.line-total');
+              if (lineCell) lineCell.textContent = '$' + lineTotal.toFixed(2);
+              grandTotal += lineTotal;
+            });
+            const totalEl = document.getElementById('cart-total');
+            if (totalEl) totalEl.textContent = '$' + grandTotal.toFixed(2);
+          }
+
+          // update as the user types / changes the number
+          qtyInputs.forEach(input => {
+            input.addEventListener('input', updateTotals);
+            input.addEventListener('change', updateTotals);
+          });
+        });
+      </script>
+</body>
+
+</html>
